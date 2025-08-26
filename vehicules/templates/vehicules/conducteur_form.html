@@ -1,0 +1,70 @@
+ {% extends 'vehicules/base.html' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<h1>{{ titre }}</h1>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  
+  <div class="mb-3">
+    {{ form.nom.label_tag }}
+    {{ form.nom }}
+    {% if form.nom.errors %}
+      <div class="text-danger">{{ form.nom.errors }}</div>
+    {% endif %}
+  </div>
+  
+  <div class="mb-3">
+    {{ form.prenom.label_tag }}
+    {{ form.prenom }}
+    {% if form.prenom.errors %}
+      <div class="text-danger">{{ form.prenom.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.telephone.label_tag }}
+    {{ form.telephone }}
+    {% if form.telephone.errors %}
+      <div class="text-danger">{{ form.telephone.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.email.label_tag }}
+    {{ form.email }}
+    {% if form.email.errors %}
+      <div class="text-danger">{{ form.email.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.permis_conduire.label_tag }}
+    {{ form.permis_conduire }}
+    {% if form.permis_conduire.errors %}
+      <div class="text-danger">{{ form.permis_conduire.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.date_embauche.label_tag }}
+    {{ form.date_embauche }}
+    {% if form.date_embauche.errors %}
+      <div class="text-danger">{{ form.date_embauche.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="form-check mb-3">
+    {{ form.actif }}
+    {{ form.actif.label_tag }}
+    {% if form.actif.errors %}
+      <div class="text-danger">{{ form.actif.errors }}</div>
+    {% endif %}
+  </div>
+
+  <button type="submit" class="btn btn-success">Enregistrer</button>
+  <a href="{% url 'liste_conducteurs' %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

@@ -1,0 +1,96 @@
+ {% extends "vehicules/base.html" %}
+{% load static %}
+
+{% block title %}Détail du véhicule{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h1>Détails du véhicule : {{ vehicule.marque }} {{ vehicule.modele }}</h1>
+
+  <ul class="list-group mb-3">
+    <li class="list-group-item"><strong>Immatriculation :</strong> {{ vehicule.immatriculation }}</li>
+    <li class="list-group-item"><strong>Type :</strong> {{ vehicule.type_vehicule }}</li>
+    <li class="list-group-item"><strong>Date mise en service :</strong> {{ vehicule.date_mise_en_service }}</li>
+    <li class="list-group-item"><strong>Kilométrage :</strong> {{ vehicule.kilometrage }} km</li>
+    <li class="list-group-item"><strong>Actif :</strong> {{ vehicule.actif|yesno:"Oui,Non" }}</li>
+  </ul>
+
+  <!-- Boutons d'action -->
+  <div class="mb-3">
+    <a href="{% url 'modifier_vehicule' vehicule.id %}" class="btn btn-warning">Modifier véhicule</a>
+    <a href="{% url 'supprimer_vehicule' vehicule.id %}" class="btn btn-danger" onclick="return confirm('Confirmer la suppression ?')">Supprimer véhicule</a>
+    <a href="{% url 'ajouter_entretien' vehicule.id %}" class="btn btn-primary">Ajouter un entretien</a>
+    <a href="{% url 'ajouter_carburant' vehicule.id %}" class="btn btn-success">Ajouter Carburant</a>
+    <a href="{% url 'exporter_detail_vehicule_excel' vehicule.id %}" class="btn btn-info">Exporter détail du véhicule (Excel)</a>
+  </div>
+
+  <!-- ENTRETIENS -->
+  <h2>Entretiens</h2>
+  {% if entretiens %}
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type entretien</th>
+          <th>Coût</th>
+          <th>Kilométrage</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entretien in entretiens %}
+        <tr>
+          <td>{{ entretien.date }}</td>
+          <td>{{ entretien.type_entretien }}</td>
+          <td>{{ entretien.cout }} FCFA</td>
+          <td>{{ entretien.kilometrage }}</td>
+          <td>
+            <a href="{% url 'modifier_entretien' entretien.id %}" class="btn btn-sm btn-warning">Modifier</a>
+            <a href="{% url 'supprimer_entretien' entretien.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Confirmer la suppression ?')">Supprimer</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Aucun entretien enregistré pour ce véhicule.</p>
+  {% endif %}
+
+  <!-- CARBURANTS -->
+  <h2>Carburants</h2>
+  {% if carburants %}
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Montant</th>
+          <th>Litres</th>
+          <th>Prix/Litre</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in carburants %}
+        <tr>
+          <td>{{ c.date }}</td>
+          <td>{{ c.montant }} FCFA</td>
+          <td>{{ c.litres }} L</td>
+          <td>{{ c.prix_litre }} FCFA</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Aucun carburant enregistré pour ce véhicule.</p>
+  {% endif %}
+
+  <!-- TOTAlS -->
+  <h3>Résumé financier</h3>
+  <ul>
+    <li>Total entretien : {{ total_entretien }} FCFA</li>
+    <li>Total carburant : {{ total_carburant }} FCFA</li>
+    <li>Total global : {{ total_global }} FCFA</li>
+  </ul>
+
+</div>
+{% endblock %}

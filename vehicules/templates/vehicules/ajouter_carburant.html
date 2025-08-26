@@ -1,0 +1,28 @@
+{% extends 'vehicules/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Ajouter Carburant pour {{ vehicule.marque }} {{ vehicule.modele }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            {{ form.date.label_tag }}
+            {{ form.date }}
+        </div>
+        <div class="mb-3">
+            {{ form.montant.label_tag }}
+            {{ form.montant }}
+        </div>
+        <div class="mb-3">
+            {{ form.litres.label_tag }}
+            {{ form.litres }}
+        </div>
+        <div class="mb-3">
+            {{ form.kilometrage.label_tag }}
+            {{ form.kilometrage }}
+        </div>
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <a href="{% url 'detail_vehicule' vehicule.id %}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+{% endblock %}

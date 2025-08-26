@@ -1,0 +1,89 @@
+ {% extends 'vehicules/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1>Dashboard Suivi Véhicule</h1>
+
+  <div class="row mt-3">
+    <div class="col-md-3">
+      <div class="card text-white bg-primary mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Total véhicules</h5>
+          <p class="card-text">{{ total_vehicules }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-success mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Kilométrage total</h5>
+          <p class="card-text">{{ kilometrage_total }} km</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-warning mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Coût total entretien</h5>
+          <p class="card-text">{{ cout_total_entretien }} FCFA</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-info mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Nombre total trajets</h5>
+          <p class="card-text">{{ nombre_total_trajets }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-md-6">
+      <h4>Évolution du coût d'entretien (12 derniers mois)</h4>
+      <canvas id="coutChart"></canvas>
+    </div>
+    <div class="col-md-6">
+      <h4>Distance parcourue (12 derniers mois)</h4>
+      <canvas id="distanceChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const labels = {{ labels_mois|safe }};
+  
+  const coutData = {
+    labels: labels,
+    datasets: [{
+      label: 'Coût entretien',
+      backgroundColor: 'rgba(255,99,132,0.2)',
+      borderColor: 'rgba(255,99,132,1)',
+      data: {{ cout_par_mois|safe }},
+      fill: true,
+      tension: 0.3
+    }]
+  };
+  
+  const distanceData = {
+    labels: labels,
+    datasets: [{
+      label: 'Distance parcourue (km)',
+      backgroundColor: 'rgba(54,162,235,0.2)',
+      borderColor: 'rgba(54,162,235,1)',
+      data: {{ distance_par_mois|safe }},
+      fill: true,
+      tension: 0.3
+    }]
+  };
+  
+  const configCout = { type: 'line', data: coutData };
+  const configDistance = { type: 'line', data: distanceData };
+  
+  new Chart(document.getElementById('coutChart'), configCout);
+  new Chart(document.getElementById('distanceChart'), configDistance);
+</script>
+{% endblock %}

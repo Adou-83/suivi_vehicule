@@ -1,0 +1,39 @@
+ {% extends 'vehicules/base.html' %}
+{% load static %}
+
+{% block title %}Ajouter un entretien{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h2>Ajouter un entretien pour {{ vehicule.marque }} {{ vehicule.modele }}</h2>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label for="id_date" class="form-label">Date :</label>
+      {{ form.date }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_type_entretien" class="form-label">Type d'entretien :</label>
+      {{ form.type_entretien }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_cout" class="form-label">Coût :</label>
+      {{ form.cout }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_kilometrage" class="form-label">Kilométrage :</label>
+      {{ form.kilometrage }}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+    <a href="{% url 'detail_vehicule' vehicule.id %}" class="btn btn-secondary">Annuler</a>
+  </form>
+
+</div>
+{% endblock %}

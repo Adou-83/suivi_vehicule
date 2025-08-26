@@ -1,0 +1,63 @@
+ {% extends 'vehicules/base.html' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<h1>{{ titre }}</h1>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="mb-3">
+    {{ form.marque.label_tag }}
+    {{ form.marque }}
+    {% if form.marque.errors %}
+      <div class="text-danger">{{ form.marque.errors }}</div>
+    {% endif %}
+  </div>
+  <div class="mb-3">
+    {{ form.modele.label_tag }}
+    {{ form.modele }}
+    {% if form.modele.errors %}
+      <div class="text-danger">{{ form.modele.errors }}</div>
+    {% endif %}
+  </div>
+  <div class="mb-3">
+    {{ form.immatriculation.label_tag }}
+    {{ form.immatriculation }}
+    {% if form.immatriculation.errors %}
+      <div class="text-danger">{{ form.immatriculation.errors }}</div>
+    {% endif %}
+  </div>
+  <div class="mb-3">
+    {{ form.type_vehicule.label_tag }}
+    {{ form.type_vehicule }}
+    {% if form.type_vehicule.errors %}
+      <div class="text-danger">{{ form.type_vehicule.errors }}</div>
+    {% endif %}
+  </div>
+  <div class="mb-3">
+    {{ form.date_mise_en_service.label_tag }}
+    {{ form.date_mise_en_service }}
+    {% if form.date_mise_en_service.errors %}
+      <div class="text-danger">{{ form.date_mise_en_service.errors }}</div>
+    {% endif %}
+  </div>
+  <div class="mb-3">
+    {{ form.kilometrage.label_tag }}
+    {{ form.kilometrage }}
+    {% if form.kilometrage.errors %}
+      <div class="text-danger">{{ form.kilometrage.errors }}</div>
+    {% endif %}
+  </div>
+  <div class="form-check mb-3">
+    {{ form.actif }}
+    {{ form.actif.label_tag }}
+    {% if form.actif.errors %}
+      <div class="text-danger">{{ form.actif.errors }}</div>
+    {% endif %}
+  </div>
+
+  <button type="submit" class="btn btn-success">Enregistrer</button>
+  <a href="{% url 'liste_vehicules' %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}
