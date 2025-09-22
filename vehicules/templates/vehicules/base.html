@@ -6,71 +6,111 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .sidebar {
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 220px;
+            background-color: #343a40;
+            padding-top: 60px;
+        }
+        .sidebar a {
+            color: #adb5bd;
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #495057;
+            color: #fff;
+            border-radius: 5px;
+        }
+        .content {
+            margin-left: 220px;
+            padding: 20px;
+        }
+        footer {
+            margin-top: 40px;
+            padding: 15px 0;
+            background-color: #212529;
+            color: #adb5bd;
+            text-align: center;
+        }
+        .navbar-custom {
+            z-index: 1000;
+        }
+    </style>
     {% block extra_head %}{% endblock %}
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark fixed-top navbar-custom shadow-sm">
     <div class="container-fluid">
-        <a class="navbar-brand" href="{% url 'dashboard' %}">Suivi Véhicule</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarNav" aria-controls="navbarNav"
-                aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+        <span class="navbar-brand mb-0 h1">Suivi Véhicule</span>
+        <ul class="navbar-nav ms-auto d-flex flex-row">
+            {% if user.is_authenticated %}
+                <li class="nav-item me-3">
+                    <span class="navbar-text">👋 Bonjour, <b>{{ user.username }}</b></span>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'liste_vehicules' %}">Véhicules</a>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
+                    </form>
                 </li>
+            {% else %}
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'liste_conducteurs' %}">Conducteurs</a>
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">Connexion</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'liste_trajets' %}">Trajets</a>
-                </li>
-            </ul>
-            <ul class="navbar-nav ms-auto">
-                {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <span class="navbar-text me-3">Bonjour, {{ user.username }}</span>
-                    </li>
-                    <li class="nav-item">
-                        <form method="post" action="{% url 'logout' %}" style="display:inline;">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-link nav-link" style="display:inline; padding:0;">Déconnexion</button>
-                        </form>
-                    </li>
-                {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'login' %}">Connexion</a>
-                    </li>
-                {% endif %}
-            </ul>
-        </div>
+            {% endif %}
+        </ul>
     </div>
 </nav>
 
+<!-- Sidebar -->
+<div class="sidebar">
+    <a href="{% url 'dashboard' %}" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+    </a>
+    <a href="{% url 'liste_vehicules' %}" class="{% if request.path == '/vehicules/' %}active{% endif %}">
+        <i class="bi bi-car-front me-2"></i> Véhicules
+    </a>
+    <a href="{% url 'liste_conducteurs' %}" class="{% if request.path == '/conducteurs/' %}active{% endif %}">
+        <i class="bi bi-person-badge me-2"></i> Conducteurs
+    </a>
+    <a href="{% url 'liste_trajets' %}" class="{% if request.path == '/trajets/' %}active{% endif %}">
+        <i class="bi bi-geo-alt me-2"></i> Trajets
+    </a>
+</div>
 
-{% if messages %}
-  <div class="container mt-3">
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
+<!-- Contenu principal -->
+<div class="content mt-4">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-info-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
 
-<div class="container mt-4">
     {% block content %}{% endblock %}
 </div>
 
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <small>© {{ now|date:"Y" }} Suivi Véhicule — Gestion de flotte automobile</small>
+    </div>
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 {% block extra_js %}{% endblock %}
-
 </body>
 </html>

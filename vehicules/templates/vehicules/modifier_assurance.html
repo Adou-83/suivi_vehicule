@@ -1,0 +1,17 @@
+{% extends "vehicules/base.html" %}
+{% load static %}
+
+{% block title %}{{ titre }} Assurance{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1>{{ titre }} Assurance pour {{ vehicule.marque }} {{ vehicule.modele }}</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-success">Enregistrer</button>
+    <a href="{% url 'detail_vehicule' vehicule.id %}" class="btn btn-secondary">Annuler</a>
+  </form>
+</div>
+{% endblock %}

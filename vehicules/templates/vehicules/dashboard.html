@@ -1,89 +1,140 @@
- {% extends 'vehicules/base.html' %}
+{% extends 'vehicules/base.html' %}
 
 {% block content %}
 <div class="container mt-4">
-  <h1>Dashboard Suivi Véhicule</h1>
+    <h2>Dashboard - Suivi Véhicules</h2>
+    <p>Bonjour, {{ user.first_name }}</p>
 
-  <div class="row mt-3">
-    <div class="col-md-3">
-      <div class="card text-white bg-primary mb-3">
-        <div class="card-body">
-          <h5 class="card-title">Total véhicules</h5>
-          <p class="card-text">{{ total_vehicules }}</p>
+    <!-- Totaux globaux -->
+    <div class="row my-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-header">Véhicules</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ total_vehicules }}</h5>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-white bg-success mb-3">
-        <div class="card-body">
-          <h5 class="card-title">Kilométrage total</h5>
-          <p class="card-text">{{ kilometrage_total }} km</p>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">Kilométrage total</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ kilometrage_total }} km</h5>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-white bg-warning mb-3">
-        <div class="card-body">
-          <h5 class="card-title">Coût total entretien</h5>
-          <p class="card-text">{{ cout_total_entretien }} FCFA</p>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">Dépenses totales</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ cout_total_global }} FCFA</h5>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-white bg-info mb-3">
-        <div class="card-body">
-          <h5 class="card-title">Nombre total trajets</h5>
-          <p class="card-text">{{ nombre_total_trajets }}</p>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-header">Nombre de trajets</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ nombre_total_trajets }}</h5>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 
-  <div class="row mt-4">
-    <div class="col-md-6">
-      <h4>Évolution du coût d'entretien (12 derniers mois)</h4>
-      <canvas id="coutChart"></canvas>
+    <!-- Graphique dépenses -->
+    <div class="card my-4">
+        <div class="card-header">Évolution des dépenses (12 derniers mois)</div>
+        <div class="card-body">
+            <canvas id="depensesChart"></canvas>
+        </div>
     </div>
-    <div class="col-md-6">
-      <h4>Distance parcourue (12 derniers mois)</h4>
-      <canvas id="distanceChart"></canvas>
+
+    <!-- Totaux par véhicule -->
+    <div class="card my-4">
+        <div class="card-header">Dépenses par véhicule</div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Véhicule</th>
+                        <th>Entretien (FCFA)</th>
+                        <th>Carburant (FCFA)</th>
+                        <th>Assurance (FCFA)</th>
+                        <th>Total (FCFA)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vehicules_data %}
+                    <tr>
+                        <td>{{ v.vehicule.marque }} {{ v.vehicule.modele }}</td>
+                        <td>{{ v.entretien }}</td>
+                        <td>{{ v.carburant }}</td>
+                        <td>{{ v.assurance }}</td>
+                        <td>{{ v.total }}</td>
+                        <td>
+                            <a href="{% url 'detail_vehicule' v.vehicule.id %}" class="btn btn-sm btn-info">Voir</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
-  </div>
+
+    <!-- Alertes -->
+    <div class="card my-4">
+        <div class="card-header">Alertes</div>
+        <div class="card-body">
+            {% if assurance_a_renouveler %}
+                <p class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Assurances à renouveler : {{ assurance_a_renouveler|length }}</p>
+            {% else %}
+                <p class="text-success"><i class="bi bi-check-circle-fill"></i> Aucune assurance à renouveler prochainement.</p>
+            {% endif %}
+            {% if prochain_entretien %}
+                <p class="text-warning"><i class="bi bi-tools"></i> Prochain entretien : {{ prochain_entretien.date }} pour {{ prochain_entretien.vehicule }}</p>
+            {% else %}
+                <p class="text-success"><i class="bi bi-check-circle-fill"></i> Aucun entretien prévu prochainement.</p>
+            {% endif %}
+        </div>
+    </div>
 </div>
 
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-  const labels = {{ labels_mois|safe }};
-  
-  const coutData = {
-    labels: labels,
-    datasets: [{
-      label: 'Coût entretien',
-      backgroundColor: 'rgba(255,99,132,0.2)',
-      borderColor: 'rgba(255,99,132,1)',
-      data: {{ cout_par_mois|safe }},
-      fill: true,
-      tension: 0.3
-    }]
-  };
-  
-  const distanceData = {
-    labels: labels,
-    datasets: [{
-      label: 'Distance parcourue (km)',
-      backgroundColor: 'rgba(54,162,235,0.2)',
-      borderColor: 'rgba(54,162,235,1)',
-      data: {{ distance_par_mois|safe }},
-      fill: true,
-      tension: 0.3
-    }]
-  };
-  
-  const configCout = { type: 'line', data: coutData };
-  const configDistance = { type: 'line', data: distanceData };
-  
-  new Chart(document.getElementById('coutChart'), configCout);
-  new Chart(document.getElementById('distanceChart'), configDistance);
+const ctx = document.getElementById('depensesChart').getContext('2d');
+const depensesChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ labels_mois|safe }},
+        datasets: [
+            {
+                label: 'Entretien',
+                data: {{ cout_entretien_par_mois|safe }},
+                borderColor: 'rgba(255, 99, 132, 1)',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                fill: true
+            },
+            {
+                label: 'Carburant',
+                data: {{ cout_carburant_par_mois|safe }},
+                borderColor: 'rgba(54, 162, 235, 1)',
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                fill: true
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'top' },
+            title: { display: true, text: 'Dépenses mensuelles' }
+        },
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
 </script>
 {% endblock %}

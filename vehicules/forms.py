@@ -1,5 +1,5 @@
 from django import forms
-from .models import Vehicule, Entretien, Conducteur, Trajet, Carburant
+from .models import Vehicule, Entretien, Conducteur, Trajet, Carburant, Assurance
 
 class VehiculeForm(forms.ModelForm):
     class Meta:
@@ -65,4 +65,16 @@ class CarburantForm(forms.ModelForm):
             'montant': forms.NumberInput(attrs={'class': 'form-control'}),
             'litres': forms.NumberInput(attrs={'class': 'form-control'}),
             'kilometrage': forms.NumberInput(attrs={'class': 'form-control'}),
+        }
+
+class AssuranceForm(forms.ModelForm):
+    class Meta:
+        model = Assurance
+        fields = ['compagnie', 'numero_contrat', 'date_debut', 'date_fin', 'cout']
+        widgets = {
+            'compagnie': forms.TextInput(attrs={'class': 'form-control'}),
+            'numero_contrat': forms.TextInput(attrs={'class': 'form-control'}),
+            'date_debut': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'date_fin': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'cout': forms.NumberInput(attrs={'class': 'form-control'}),
         }

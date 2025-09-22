@@ -1,4 +1,4 @@
- {% extends "vehicules/base.html" %}
+{% extends "vehicules/base.html" %}
 {% load static %}
 
 {% block title %}Détail du véhicule{% endblock %}
@@ -22,7 +22,8 @@
     <a href="{% url 'supprimer_vehicule' vehicule.id %}" class="btn btn-danger" onclick="return confirm('Confirmer la suppression ?')">Supprimer véhicule</a>
     <a href="{% url 'ajouter_entretien' vehicule.id %}" class="btn btn-primary">Ajouter un entretien</a>
     <a href="{% url 'ajouter_carburant' vehicule.id %}" class="btn btn-success">Ajouter Carburant</a>
-    <a href="{% url 'exporter_detail_vehicule_excel' vehicule.id %}" class="btn btn-info">Exporter détail du véhicule (Excel)</a>
+    <a href="{% url 'ajouter_assurance' vehicule.id %}" class="btn btn-info">Ajouter Assurance</a>
+    <a href="{% url 'exporter_detail_vehicule_excel' vehicule.id %}" class="btn btn-secondary">Exporter détail (Excel)</a>
   </div>
 
   <!-- ENTRETIENS -->
@@ -67,6 +68,7 @@
           <th>Montant</th>
           <th>Litres</th>
           <th>Prix/Litre</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -76,6 +78,10 @@
           <td>{{ c.montant }} FCFA</td>
           <td>{{ c.litres }} L</td>
           <td>{{ c.prix_litre }} FCFA</td>
+          <td>
+            <a href="{% url 'modifier_carburant' c.id %}" class="btn btn-sm btn-warning">Modifier</a>
+            <a href="{% url 'supprimer_carburant' c.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Confirmer la suppression ?')">Supprimer</a>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
@@ -84,12 +90,45 @@
     <p>Aucun carburant enregistré pour ce véhicule.</p>
   {% endif %}
 
-  <!-- TOTAlS -->
+  <!-- ASSURANCES -->
+  <h2>Assurances</h2>
+  {% if assurances %}
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Compagnie</th>
+          <th>Date début</th>
+          <th>Date fin</th>
+          <th>Coût</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in assurances %}
+        <tr>
+          <td>{{ a.compagnie }}</td>
+          <td>{{ a.date_debut }}</td>
+          <td>{{ a.date_fin }}</td>
+          <td>{{ a.cout }} FCFA</td>
+          <td>
+            <a href="{% url 'modifier_assurance' a.id %}" class="btn btn-sm btn-warning">Modifier</a>
+            <a href="{% url 'supprimer_assurance' a.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Confirmer la suppression ?')">Supprimer</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Aucune assurance enregistrée pour ce véhicule.</p>
+  {% endif %}
+
+  <!-- TOTALS -->
   <h3>Résumé financier</h3>
   <ul>
     <li>Total entretien : {{ total_entretien }} FCFA</li>
     <li>Total carburant : {{ total_carburant }} FCFA</li>
-    <li>Total global : {{ total_global }} FCFA</li>
+    <li>Total assurance : {{ total_assurance }} FCFA</li>
+    <li><strong>Total global : {{ total_global }} FCFA</strong></li>
   </ul>
 
 </div>

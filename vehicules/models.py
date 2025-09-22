@@ -71,3 +71,15 @@ class Carburant(models.Model):
 
     def __str__(self):
         return f"{self.vehicule} - {self.date} : {self.montant} FCFA"
+
+
+class Assurance(models.Model):
+    vehicule = models.ForeignKey(Vehicule, on_delete=models.CASCADE, related_name='assurances')
+    compagnie = models.CharField(max_length=100, blank=True, null=True)
+    numero_contrat = models.CharField(max_length=50, blank=True, null=True)
+    date_debut = models.DateField()
+    date_fin = models.DateField()
+    cout = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def __str__(self):
+        return f"Assurance {self.vehicule} ({self.date_debut} - {self.date_fin})"
